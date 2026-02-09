@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHM, Resonance & Standing Waves - Interactive Revision</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .tab:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+        
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .content {
+            display: none;
+        }
+        
+        .content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+        }
+        
+        h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+        
+        h3 {
+            color: #764ba2;
+            margin: 15px 0 10px 0;
+            font-size: 1.3em;
+        }
+        
+        .formula {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            border: 2px dashed #667eea;
+            font-size: 1.1em;
+        }
+        
+        .key-point {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 5px solid #ffc107;
+        }
+        
+        canvas {
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            margin: 20px 0;
+            background: white;
+            display: block;
+            max-width: 100%;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+            align-items: center;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        label {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 0.9em;
+        }
+        
+        input[type="range"] {
+            width: 200px;
+            cursor: pointer;
+        }
+        
+        button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .instrument-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .instrument-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .instrument-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        
+        .instrument-card h3 {
+            margin-top: 0;
+        }
+        
+        ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        
+        .comparison-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .comparison-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        
+        .exam-tip {
+            background: #d4edda;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 5px solid #28a745;
+        }
+        
+        .exam-tip::before {
+            content: "💡 EXAM TIP: ";
+            font-weight: bold;
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SHM, Resonance & Standing Waves</h1>
+        <p class="subtitle">Interactive Revision Tool for IB Physics</p>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('shm')">Simple Harmonic Motion</button>
+            <button class="tab" onclick="showTab('resonance')">Resonance</button>
+            <button class="tab" onclick="showTab('standing')">Standing Waves</button>
+            <button class="tab" onclick="showTab('instruments')">Musical Instruments</button>
+            <button class="tab" onclick="showTab('exam')">Exam Quick Reference</button>
+        </div>
+        
+        <!-- SHM TAB -->
+        <div id="shm" class="content active">
+            <div class="section">
+                <h2>Simple Harmonic Motion (SHM)</h2>
+                
+                <h3>Definition</h3>
+                <p>Oscillatory motion where the restoring force is proportional to displacement and directed toward equilibrium.</p>
+                
+                <div class="formula">
+                    F = -kx    (where k is spring constant, x is displacement)
+                    <br>a = -ω²x   (acceleration proportional to displacement)
+                </div>
+                
+                <div class="key-point">
+                    <strong>Key characteristic:</strong> Acceleration always directed toward equilibrium position
+                </div>
+                
+                <h3>Key Equations</h3>
+                <div class="formula">
+                    x(t) = A cos(ωt + φ)  or  A sin(ωt + φ)
+                    <br>v(t) = -Aω sin(ωt + φ)  or  Aω cos(ωt + φ)
+                    <br>a(t) = -Aω² cos(ωt + φ)  or  -Aω² sin(ωt + φ)
+                    <br><br>
+                    Period: T = 2π/ω = 2π√(m/k)  (mass-spring)
+                    <br>Period: T = 2π√(L/g)  (simple pendulum)
+                    <br>Frequency: f = 1/T = ω/2π
+                    <br>Angular frequency: ω = 2πf = √(k/m)
+                </div>
+                
+                <h3>Energy in SHM</h3>
+                <div class="formula">
+                    Total Energy: E = ½kA² = ½mω²A²  (constant)
+                    <br>Kinetic: KE = ½mv² = ½mω²(A² - x²)
+                    <br>Potential: PE = ½kx²
+                </div>
+                
+                <div class="exam-tip">
+                    At maximum displacement: v=0, all energy is potential
+                    <br>At equilibrium: x=0, all energy is kinetic, v is maximum
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>Interactive SHM Simulator</h3>
+                <canvas id="shmCanvas" width="800" height="400"></canvas>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Amplitude: <span id="ampValue">50</span> px</label>
+                        <input type="range" id="amplitude" min="20" max="100" value="50">
+                    </div>
+                    <div class="control-group">
+                        <label>Frequency: <span id="freqValue">1.0</span> Hz</label>
+                        <input type="range" id="frequency" min="0.2" max="3" step="0.1" value="1.0">
+                    </div>
+                    <button onclick="toggleAnimation()">Pause/Resume</button>
+                    <button onclick="resetAnimation()">Reset</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- RESONANCE TAB -->
+        <div id="resonance" class="content">
+            <div class="section">
+                <h2>Resonance</h2>
+                
+                <h3>Definition</h3>
+                <p>Resonance occurs when a system is driven at its natural frequency, resulting in maximum amplitude oscillations.</p>
+                
+                <div class="key-point">
+                    <strong>Resonance condition:</strong> Driving frequency = Natural frequency (f_drive = f_0)
+                </div>
+                
+                <h3>Characteristics of Resonance</h3>
+                <ul>
+                    <li><strong>Natural frequency (f₀):</strong> The frequency at which a system naturally oscillates</li>
+                    <li><strong>Driving frequency:</strong> External periodic force frequency</li>
+                    <li><strong>Amplitude:</strong> Maximum when f_drive = f₀</li>
+                    <li><strong>Damping:</strong> Reduces peak amplitude and broadens resonance curve</li>
+                </ul>
+                
+                <h3>Damping Effects</h3>
+                <div class="formula">
+                    Light damping: Sharp resonance peak, high Q-factor
+                    <br>Heavy damping: Broad resonance curve, low Q-factor
+                    <br>Critical damping: No oscillation, fastest return to equilibrium
+                    <br>Q-factor = f₀/Δf  (quality factor, sharpness of resonance)
+                </div>
+                
+                <div class="exam-tip">
+                    Examples: Swing pushed at right time, bridge oscillations (Tacoma Narrows), tuning forks, radio receivers, microwave ovens
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>Interactive Resonance Simulator</h3>
+                <canvas id="resonanceCanvas" width="800" height="400"></canvas>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Natural Frequency: <span id="natFreqValue">2.0</span> Hz</label>
+                        <input type="range" id="naturalFreq" min="0.5" max="5" step="0.1" value="2.0">
+                    </div>
+                    <div class="control-group">
+                        <label>Driving Frequency: <span id="driveFreqValue">2.0</span> Hz</label>
+                        <input type="range" id="drivingFreq" min="0.5" max="5" step="0.1" value="2.0">
+                    </div>
+                    <div class="control-group">
+                        <label>Damping: <span id="dampValue">0.1</span></label>
+                        <input type="range" id="damping" min="0" max="0.5" step="0.01" value="0.1">
+                    </div>
+                    <button onclick="toggleResonance()">Pause/Resume</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- STANDING WAVES TAB -->
+        <div id="standing" class="content">
+            <div class="section">
+                <h2>Standing Waves</h2>
+                
+                <h3>Formation</h3>
+                <p>Standing waves form from the superposition of two waves with same frequency and amplitude traveling in opposite directions.</p>
+                
+                <div class="key-point">
+                    <strong>Result:</strong> Wave appears stationary with fixed nodes (no motion) and antinodes (maximum motion)
+                </div>
+                
+                <h3>Key Concepts</h3>
+                <ul>
+                    <li><strong>Node:</strong> Point of zero displacement (destructive interference)</li>
+                    <li><strong>Antinode:</strong> Point of maximum displacement (constructive interference)</li>
+                    <li><strong>Harmonic/Overtone:</strong> Each allowed standing wave pattern</li>
+                </ul>
+                
+                <h3>Boundary Conditions</h3>
+                
+                <div class="formula">
+                    <strong>String fixed at both ends (nodes at boundaries):</strong>
+                    <br>Length: L = n(λ/2)  where n = 1, 2, 3, ...
+                    <br>Wavelength: λₙ = 2L/n
+                    <br>Frequency: fₙ = nv/2L = nf₁  (harmonics)
+                    <br>Fundamental: n=1, f₁ = v/2L
+                </div>
+                
+                <div class="formula">
+                    <strong>Pipe open at both ends (antinodes at boundaries):</strong>
+                    <br>Length: L = n(λ/2)  where n = 1, 2, 3, ...
+                    <br>Same as string: all harmonics present
+                    <br>fₙ = nv/2L
+                </div>
+                
+                <div class="formula">
+                    <strong>Pipe closed at one end (node at closed, antinode at open):</strong>
+                    <br>Length: L = (2n-1)(λ/4)  where n = 1, 2, 3, ...
+                    <br>Only odd harmonics: f₁, f₃, f₅, ...
+                    <br>fₙ = (2n-1)v/4L
+                    <br>Fundamental: f₁ = v/4L
+                </div>
+                
+                <div class="exam-tip">
+                    String vs Open pipe: Same patterns, all harmonics
+                    <br>Closed pipe: Only odd harmonics, fundamental is half the frequency
+                </div>
+                
+                <h3>Wave Speed on String</h3>
+                <div class="formula">
+                    v = √(T/μ)
+                    <br>T = tension in string (N)
+                    <br>μ = mass per unit length (kg/m)
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>Interactive Standing Wave Visualizer</h3>
+                <canvas id="standingCanvas" width="800" height="400"></canvas>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Harmonic: <span id="harmonicValue">1</span></label>
+                        <input type="range" id="harmonic" min="1" max="7" value="1">
+                    </div>
+                    <div class="control-group">
+                        <label>Boundary Type:</label>
+                        <select id="boundaryType" style="padding: 8px; border-radius: 5px;">
+                            <option value="both-fixed">String (both ends fixed)</option>
+                            <option value="both-open">Open pipe (both ends open)</option>
+                            <option value="one-closed">Closed pipe (one end closed)</option>
+                        </select>
+                    </div>
+                    <button onclick="toggleStanding()">Pause/Resume</button>
+                </div>
+                
+                <div id="waveInfo" style="margin-top: 20px; padding: 15px; background: #e8f4f8; border-radius: 8px;">
+                    <strong>Wave Properties:</strong>
+                    <div id="waveDetails"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- INSTRUMENTS TAB -->
+        <div id="instruments" class="content">
+            <div class="section">
+                <h2>Musical Instruments & Standing Waves</h2>
+                
+                <div class="instrument-grid">
+                    <div class="instrument-card" onclick="showInstrumentDemo('guitar')">
+                        <h3>🎸 String Instruments (Guitar, Violin)</h3>
+                        <p><strong>Type:</strong> String fixed at both ends</p>
+                        <p><strong>Physics:</strong></p>
+                        <ul>
+                            <li>All harmonics present</li>
+                            <li>f = nv/2L (n = 1,2,3...)</li>
+                            <li>Frequency ∝ √Tension</li>
+                            <li>Frequency ∝ 1/√(mass/length)</li>
+                        </ul>
+                        <p><strong>Control:</strong> Finger position changes L, tuning pegs change T</p>
+                    </div>
+                    
+                    <div class="instrument-card" onclick="showInstrumentDemo('flute')">
+                        <h3>🎵 Flute / Recorder</h3>
+                        <p><strong>Type:</strong> Open pipe (both ends open)</p>
+                        <p><strong>Physics:</strong></p>
+                        <ul>
+                            <li>All harmonics present</li>
+                            <li>f = nv/2L (n = 1,2,3...)</li>
+                            <li>Antinodes at both ends</li>
+                            <li>Same as string formula</li>
+                        </ul>
+                        <p><strong>Control:</strong> Covering holes changes effective length</p>
+                    </div>
+                    
+                    <div class="instrument-card" onclick="showInstrumentDemo('clarinet')">
+                        <h3>🎷 Clarinet / Closed Pipe</h3>
+                        <p><strong>Type:</strong> Pipe closed at one end</p>
+                        <p><strong>Physics:</strong></p>
+                        <ul>
+                            <li>Only odd harmonics (1st, 3rd, 5th...)</li>
+                            <li>f = (2n-1)v/4L</li>
+                            <li>Fundamental is octave lower than open pipe</li>
+                            <li>Distinctive timbre due to missing even harmonics</li>
+                        </ul>
+                        <p><strong>Control:</strong> Keys change effective length</p>
+                    </div>
+                    
+                    <div class="instrument-card" onclick="showInstrumentDemo('organ')">
+                        <h3>🎹 Organ Pipes</h3>
+                        <p><strong>Type:</strong> Both open and closed pipes</p>
+                        <p><strong>Physics:</strong></p>
+                        <ul>
+                            <li>Open: All harmonics, brighter sound</li>
+                            <li>Closed: Odd harmonics only, darker sound</li>
+                            <li>Same length: closed pipe sounds octave lower</li>
+                        </ul>
+                        <p><strong>Note:</strong> Organ uses both types for tonal variety</p>
+                    </div>
+                </div>
+                
+                <div class="section" style="margin-top: 30px;">
+                    <h3>Timbre and Harmonics</h3>
+                    <p>The <strong>timbre</strong> (tone quality) of an instrument depends on which harmonics are present and their relative amplitudes.</p>
+                    
+                    <table class="comparison-table">
+                        <tr>
+                            <th>Instrument Type</th>
+                            <th>Harmonics Present</th>
+                            <th>Sound Quality</th>
+                        </tr>
+                        <tr>
+                            <td>String (Guitar, Violin)</td>
+                            <td>All harmonics (1,2,3,4...)</td>
+                            <td>Rich, full tone</td>
+                        </tr>
+                        <tr>
+                            <td>Open Pipe (Flute)</td>
+                            <td>All harmonics (1,2,3,4...)</td>
+                            <td>Bright, airy tone</td>
+                        </tr>
+                        <tr>
+                            <td>Closed Pipe (Clarinet)</td>
+                            <td>Odd harmonics only (1,3,5...)</td>
+                            <td>Hollow, distinctive tone</td>
+                        </tr>
+                    </table>
+                    
+                    <div class="exam-tip">
+                        In exams: Know that closed pipes have half the frequency of open pipes/strings of same length, and only produce odd harmonics!
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- EXAM QUICK REFERENCE TAB -->
+        <div id="exam" class="content">
+            <div class="section">
+                <h2>Exam Quick Reference</h2>
+                
+                <h3>SHM Essential Equations</h3>
+                <div class="formula">
+                    a = -ω²x    (defining equation)
+                    <br>x = A cos(ωt) or A sin(ωt)
+                    <br>v_max = ωA    (at x = 0)
+                    <br>a_max = ω²A   (at x = ±A)
+                    <br>T = 2π/ω = 2π√(m/k) = 1/f
+                    <br>E_total = ½mω²A² = ½kA²
+                </div>
+                
+                <h3>Standing Wave Quick Reference</h3>
+                <table class="comparison-table">
+                    <tr>
+                        <th>System</th>
+                        <th>Boundary</th>
+                        <th>Length Formula</th>
+                        <th>Frequency</th>
+                        <th>Harmonics</th>
+                    </tr>
+                    <tr>
+                        <td>String</td>
+                        <td>Both ends fixed</td>
+                        <td>L = nλ/2</td>
+                        <td>f = nv/2L</td>
+                        <td>All (1,2,3...)</td>
+                    </tr>
+                    <tr>
+                        <td>Open Pipe</td>
+                        <td>Both ends open</td>
+                        <td>L = nλ/2</td>
+                        <td>f = nv/2L</td>
+                        <td>All (1,2,3...)</td>
+                    </tr>
+                    <tr>
+                        <td>Closed Pipe</td>
+                        <td>One end closed</td>
+                        <td>L = (2n-1)λ/4</td>
+                        <td>f = (2n-1)v/4L</td>
+                        <td>Odd only (1,3,5...)</td>
+                    </tr>
+                </table>
+                
+                <h3>Common Exam Mistakes to Avoid</h3>
+                <div class="key-point">
+                    <ul>
+                        <li>✗ Confusing displacement, velocity, and acceleration graphs in SHM</li>
+                        <li>✗ Forgetting that closed pipes only have odd harmonics</li>
+                        <li>✗ Using wrong formula: f₁ = v/2L for closed pipe (should be v/4L)</li>
+                        <li>✗ Not recognizing resonance = driving frequency equals natural frequency</li>
+                        <li>✗ Mixing up nodes and antinodes in standing waves</li>
+                    </ul>
+                </div>
+                
+                <h3>Problem-Solving Strategy</h3>
+                <div class="exam-tip">
+                    <strong>SHM Problems:</strong>
+                    <br>1. Identify if it's mass-spring or pendulum
+                    <br>2. Find ω from given information
+                    <br>3. Use x, v, a relationships
+                    <br>4. Check energy conservation if needed
+                </div>
+                
+                <div class="exam-tip">
+                    <strong>Standing Wave Problems:</strong>
+                    <br>1. Identify boundary conditions (both fixed? one open?)
+                    <br>2. Sketch the harmonic pattern
+                    <br>3. Count nodes/antinodes to find n
+                    <br>4. Apply correct formula for that boundary
+                    <br>5. Remember: closed pipe fundamental is half of open pipe same length
+                </div>
+                
+                <div class="exam-tip">
+                    <strong>Resonance Problems:</strong>
+                    <br>1. Find natural frequency of system
+                    <br>2. Maximum amplitude when driving frequency = natural frequency
+                    <br>3. Damping reduces peak and broadens curve
+                    <br>4. Consider practical applications
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Tab switching
+        function showTab(tabName) {
+            const contents = document.querySelectorAll('.content');
+            const tabs = document.querySelectorAll('.tab');
+            
+            contents.forEach(content => content.classList.remove('active'));
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // SHM Animation
+        let shmCanvas = document.getElementById('shmCanvas');
+        let shmCtx = shmCanvas.getContext('2d');
+        let shmTime = 0;
+        let shmAnimating = true;
+        
+        function drawSHM() {
+            if (!shmAnimating) return;
+            
+            let A = parseFloat(document.getElementById('amplitude').value);
+            let f = parseFloat(document.getElementById('frequency').value);
+            let omega = 2 * Math.PI * f;
+            
+            shmCtx.clearRect(0, 0, shmCanvas.width, shmCanvas.height);
+            
+            // Draw equilibrium line
+            shmCtx.strokeStyle = '#ccc';
+            shmCtx.lineWidth = 1;
+            shmCtx.beginPath();
+            shmCtx.moveTo(0, shmCanvas.height/2);
+            shmCtx.lineTo(shmCanvas.width, shmCanvas.height/2);
+            shmCtx.stroke();
+            
+            // Draw amplitude lines
+            shmCtx.strokeStyle = '#ffcccc';
+            shmCtx.setLineDash([5, 5]);
+            shmCtx.beginPath();
+            shmCtx.moveTo(0, shmCanvas.height/2 - A);
+            shmCtx.lineTo(shmCanvas.width, shmCanvas.height/2 - A);
+            shmCtx.moveTo(0, shmCanvas.height/2 + A);
+            shmCtx.lineTo(shmCanvas.width, shmCanvas.height/2 + A);
+            shmCtx.stroke();
+            shmCtx.setLineDash([]);
+            
+            // Calculate position
+            let x = A * Math.cos(omega * shmTime);
+            let y = shmCanvas.height/2 - x;
+            
+            // Draw oscillator
+            shmCtx.fillStyle = '#667eea';
+            shmCtx.beginPath();
+            shmCtx.arc(shmCanvas.width/4, y, 15, 0, 2*Math.PI);
+            shmCtx.fill();
+            
+            // Draw spring
+            shmCtx.strokeStyle = '#764ba2';
+            shmCtx.lineWidth = 3;
+            shmCtx.beginPath();
+            shmCtx.moveTo(shmCanvas.width/4, 50);
+            
+            let springSegments = 20;
+            let springWidth = 20;
+            for (let i = 1; i <= springSegments; i++) {
+                let springY = 50 + (y - 50) * i / springSegments;
+                let springX = shmCanvas.width/4 + (i % 2 === 0 ? springWidth : -springWidth);
+                shmCtx.lineTo(springX, springY);
+            }
+            shmCtx.lineTo(shmCanvas.width/4, y);
+            shmCtx.stroke();
+            
+            // Draw graphs
+            shmCtx.strokeStyle = '#667eea';
+            shmCtx.lineWidth = 2;
+            
+            // Position graph
+            shmCtx.beginPath();
+            for (let t = 0; t < 400; t++) {
+                let graphX = A * Math.cos(omega * (shmTime - t/100));
+                let graphY = shmCanvas.height/2 - graphX;
+                let plotX = shmCanvas.width/2 + t;
+                if (t === 0) shmCtx.moveTo(plotX, graphY);
+                else shmCtx.lineTo(plotX, graphY);
+            }
+            shmCtx.stroke();
+            
+            // Labels
+            shmCtx.fillStyle = '#333';
+            shmCtx.font = '14px Arial';
+            shmCtx.fillText('Position vs Time', shmCanvas.width/2 + 10, 30);
+            shmCtx.fillText(`x = ${x.toFixed(1)} px`, shmCanvas.width/4 + 30, y);
+            
+            shmTime += 0.03;
+            requestAnimationFrame(drawSHM);
+        }
+        
+        function toggleAnimation() {
+            shmAnimating = !shmAnimating;
+            if (shmAnimating) drawSHM();
+        }
+        
+        function resetAnimation() {
+            shmTime = 0;
+        }
+        
+        document.getElementById('amplitude').oninput = function() {
+            document.getElementById('ampValue').textContent = this.value;
+        };
+        
+        document.getElementById('frequency').oninput = function() {
+            document.getElementById('freqValue').textContent = parseFloat(this.value).toFixed(1);
+        };
+        
+        // Resonance Animation
+        let resCanvas = document.getElementById('resonanceCanvas');
+        let resCtx = resCanvas.getContext('2d');
+        let resTime = 0;
+        let resAnimating = true;
+        let amplitudeHistory = [];
+        
+        function drawResonance() {
+            if (!resAnimating) return;
+            
+            let f0 = parseFloat(document.getElementById('naturalFreq').value);
+            let fd = parseFloat(document.getElementById('drivingFreq').value);
+            let damp = parseFloat(document.getElementById('damping').value);
+            
+            let omega0 = 2 * Math.PI * f0;
+            let omegad = 2 * Math.PI * fd;
+            
+            // Calculate amplitude based on resonance (simplified model)
+            let deltaf = Math.abs(fd - f0);
+            let resonanceFactor = 1 / (1 + (deltaf * 5)**2);
+            let dampingFactor = Math.exp(-damp * resTime);
+            let steadyAmplitude = 40 * resonanceFactor;
+            let transientAmplitude = 20 * Math.exp(-damp * 5 * resTime) * Math.cos(omega0 * resTime);
+            
+            let amplitude = steadyAmplitude + transientAmplitude;
+            amplitude = Math.max(5, Math.min(100, amplitude));
+            
+            amplitudeHistory.push(amplitude);
+            if (amplitudeHistory.length > 400) amplitudeHistory.shift();
+            
+            resCtx.clearRect(0, 0, resCanvas.width, resCanvas.height);
+            
+            // Draw center line
+            resCtx.strokeStyle = '#ccc';
+            resCtx.lineWidth = 1;
+            resCtx.beginPath();
+            resCtx.moveTo(0, resCanvas.height/2);
+            resCtx.lineTo(resCanvas.width, resCanvas.height/2);
+            resCtx.stroke();
+            
+            // Calculate oscillator position
+            let y = resCanvas.height/2 - amplitude * Math.sin(omegad * resTime);
+            
+            // Draw oscillator
+            resCtx.fillStyle = fd === f0 ? '#ff0066' : '#667eea';
+            resCtx.beginPath();
+            resCtx.arc(200, y, 15, 0, 2*Math.PI);
+            resCtx.fill();
+            
+            // Draw driving force arrow
+            resCtx.strokeStyle = '#764ba2';
+            resCtx.lineWidth = 3;
+            let arrowY = resCanvas.height/2 - 50 * Math.sin(omegad * resTime);
+            resCtx.beginPath();
+            resCtx.moveTo(150, arrowY);
+            resCtx.lineTo(180, arrowY);
+            resCtx.lineTo(175, arrowY - 5);
+            resCtx.moveTo(180, arrowY);
+            resCtx.lineTo(175, arrowY + 5);
+            resCtx.stroke();
+            
+            // Draw amplitude envelope
+            resCtx.strokeStyle = 'rgba(102, 126, 234, 0.3)';
+            resCtx.lineWidth = 2;
+            resCtx.setLineDash([5, 5]);
+            resCtx.beginPath();
+            resCtx.moveTo(0, resCanvas.height/2 - amplitude);
+            resCtx.lineTo(resCanvas.width, resCanvas.height/2 - amplitude);
+            resCtx.moveTo(0, resCanvas.height/2 + amplitude);
+            resCtx.lineTo(resCanvas.width, resCanvas.height/2 + amplitude);
+            resCtx.stroke();
+            resCtx.setLineDash([]);
+            
+            // Draw amplitude history
+            resCtx.strokeStyle = '#ff6b6b';
+            resCtx.lineWidth = 2;
+            resCtx.beginPath();
+            for (let i = 0; i < amplitudeHistory.length; i++) {
+                let x = 400 + i;
+                let histY = resCanvas.height/2 - amplitudeHistory[i] * Math.sin(omegad * (resTime - (amplitudeHistory.length - i) * 0.03));
+                if (i === 0) resCtx.moveTo(x, histY);
+                else resCtx.lineTo(x, histY);
+            }
+            resCtx.stroke();
+            
+            // Labels
+            resCtx.fillStyle = '#333';
+            resCtx.font = '14px Arial';
+            resCtx.fillText('Driven Oscillator', 150, 30);
+            resCtx.fillText('Response', 450, 30);
+            resCtx.fillText(`Amplitude: ${amplitude.toFixed(1)}`, 200, resCanvas.height - 20);
+            
+            if (Math.abs(fd - f0) < 0.3) {
+                resCtx.fillStyle = '#ff0066';
+                resCtx.font = 'bold 16px Arial';
+                resCtx.fillText('🔊 RESONANCE!', resCanvas.width/2 - 50, 60);
+            }
+            
+            resTime += 0.03;
+            requestAnimationFrame(drawResonance);
+        }
+        
+        function toggleResonance() {
+            resAnimating = !resAnimating;
+            if (resAnimating) drawResonance();
+        }
+        
+        document.getElementById('naturalFreq').oninput = function() {
+            document.getElementById('natFreqValue').textContent = parseFloat(this.value).toFixed(1);
+            amplitudeHistory = [];
+            resTime = 0;
+        };
+        
+        document.getElementById('drivingFreq').oninput = function() {
+            document.getElementById('driveFreqValue').textContent = parseFloat(this.value).toFixed(1);
+            amplitudeHistory = [];
+            resTime = 0;
+        };
+        
+        document.getElementById('damping').oninput = function() {
+            document.getElementById('dampValue').textContent = parseFloat(this.value).toFixed(2);
+            amplitudeHistory = [];
+            resTime = 0;
+        };
+        
+        // Standing Wave Animation
+        let standCanvas = document.getElementById('standingCanvas');
+        let standCtx = standCanvas.getContext('2d');
+        let standTime = 0;
+        let standAnimating = true;
+        
+        function drawStandingWave() {
+            if (!standAnimating) return;
+            
+            let n = parseInt(document.getElementById('harmonic').value);
+            let boundary = document.getElementById('boundaryType').value;
+            
+            standCtx.clearRect(0, 0, standCanvas.width, standCanvas.height);
+            
+            // Draw boundaries
+            let margin = 100;
+            let L = standCanvas.width - 2*margin;
+            
+            standCtx.strokeStyle = '#333';
+            standCtx.lineWidth = 3;
+            
+            if (boundary === 'both-fixed') {
+                // Both ends fixed
+                standCtx.beginPath();
+                standCtx.moveTo(margin, standCanvas.height/2 - 50);
+                standCtx.lineTo(margin, standCanvas.height/2 + 50);
+                standCtx.moveTo(margin + L, standCanvas.height/2 - 50);
+                standCtx.lineTo(margin + L, standCanvas.height/2 + 50);
+                standCtx.stroke();
+            } else if (boundary === 'both-open') {
+                // Both ends open (pipe symbol)
+                standCtx.beginPath();
+                standCtx.arc(margin, standCanvas.height/2, 15, 0, 2*Math.PI);
+                standCtx.arc(margin + L, standCanvas.height/2, 15, 0, 2*Math.PI);
+                standCtx.stroke();
+            } else {
+                // One closed, one open
+                standCtx.beginPath();
+                standCtx.moveTo(margin, standCanvas.height/2 - 50);
+                standCtx.lineTo(margin, standCanvas.height/2 + 50);
+                standCtx.arc(margin + L, standCanvas.height/2, 15, 0, 2*Math.PI);
+                standCtx.stroke();
+            }
+            
+            // Draw standing wave
+            let A = 60;
+            standCtx.strokeStyle = '#667eea';
+            standCtx.lineWidth = 3;
+            standCtx.beginPath();
+            
+            for (let x = 0; x <= L; x++) {
+                let y;
+                if (boundary === 'one-closed') {
+                    // Only odd harmonics
+                    let actualN = 2*n - 1;
+                    y = A * Math.sin(actualN * Math.PI * x / L) * Math.cos(2 * Math.PI * standTime);
+                } else {
+                    // All harmonics
+                    y = A * Math.sin(n * Math.PI * x / L) * Math.cos(2 * Math.PI * standTime);
+                }
+                
+                if (x === 0) standCtx.moveTo(margin + x, standCanvas.height/2 - y);
+                else standCtx.lineTo(margin + x, standCanvas.height/2 - y);
+            }
+            standCtx.stroke();
+            
+            // Draw nodes and antinodes
+            standCtx.fillStyle = '#ff6b6b';
+            standCtx.font = '12px Arial';
+            
+            if (boundary === 'one-closed') {
+                let actualN = 2*n - 1;
+                // Nodes
+                for (let i = 0; i <= actualN; i += 2) {
+                    let nodeX = margin + i * L / actualN;
+                    standCtx.beginPath();
+                    standCtx.arc(nodeX, standCanvas.height/2, 5, 0, 2*Math.PI);
+                    standCtx.fill();
+                    standCtx.fillText('N', nodeX - 5, standCanvas.height/2 + 20);
+                }
+                // Antinodes
+                standCtx.fillStyle = '#00cc66';
+                for (let i = 1; i <= actualN; i += 2) {
+                    let antiX = margin + i * L / actualN;
+                    standCtx.fillText('A', antiX - 5, standCanvas.height/2 + 20);
+                }
+            } else {
+                // Nodes
+                for (let i = 0; i <= n; i++) {
+                    let nodeX = margin + i * L / n;
+                    standCtx.beginPath();
+                    standCtx.arc(nodeX, standCanvas.height/2, 5, 0, 2*Math.PI);
+                    standCtx.fill();
+                    standCtx.fillText('N', nodeX - 5, standCanvas.height/2 + 20);
+                }
+                // Antinodes
+                standCtx.fillStyle = '#00cc66';
+                for (let i = 0; i < n; i++) {
+                    let antiX = margin + (i + 0.5) * L / n;
+                    standCtx.fillText('A', antiX - 5, standCanvas.height/2 + 20);
+                }
+            }
+            
+            // Update info
+            updateWaveInfo(n, boundary, L);
+            
+            standTime += 0.01;
+            requestAnimationFrame(drawStandingWave);
+        }
+        
+        function updateWaveInfo(n, boundary, L) {
+            let info = '';
+            let actualN = n;
+            
+            if (boundary === 'one-closed') {
+                actualN = 2*n - 1;
+                info = `<p><strong>Harmonic:</strong> ${actualN} (${n}th allowed mode)</p>`;
+                info += `<p><strong>Number of nodes:</strong> ${(actualN + 1)/2}</p>`;
+                info += `<p><strong>Number of antinodes:</strong> ${(actualN + 1)/2}</p>`;
+                info += `<p><strong>Wavelength:</strong> λ = 4L/${actualN}</p>`;
+                info += `<p><strong>Frequency:</strong> f = ${actualN}v/4L = ${actualN}f₁</p>`;
+                info += `<p><em>Note: Only odd harmonics present</em></p>`;
+            } else {
+                info = `<p><strong>Harmonic:</strong> ${n}</p>`;
+                info += `<p><strong>Number of nodes:</strong> ${n + 1}</p>`;
+                info += `<p><strong>Number of antinodes:</strong> ${n}</p>`;
+                info += `<p><strong>Wavelength:</strong> λ = 2L/${n}</p>`;
+                info += `<p><strong>Frequency:</strong> f = ${n}v/2L = ${n}f₁</p>`;
+            }
+            
+            document.getElementById('waveDetails').innerHTML = info;
+        }
+        
+        function toggleStanding() {
+            standAnimating = !standAnimating;
+            if (standAnimating) drawStandingWave();
+        }
+        
+        document.getElementById('harmonic').oninput = function() {
+            document.getElementById('harmonicValue').textContent = this.value;
+        };
+        
+        document.getElementById('boundaryType').onchange = function() {
+            standTime = 0;
+        };
+        
+        // Start animations
+        drawSHM();
+        drawResonance();
+        drawStandingWave();
+    </script>
+</body>
+</html>
